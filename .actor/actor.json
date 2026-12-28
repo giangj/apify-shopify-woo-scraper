@@ -22,6 +22,7 @@
         "type": "array",
         "description": "List of public store URLs (e.g. \"https://www.allbirds.com\", max 25 per run).",
         "editor": "stringList",
+        "prefill": ["https://www.allbirds.com"],
         "default": ["https://www.allbirds.com"]
       },
       "maxProductsPerStore": {
@@ -30,6 +31,7 @@
         "description": "Maximum products to extract per store (1-250).",
         "minimum": 1,
         "maximum": 250,
+        "prefill": 25,
         "default": 25
       },
       "includeOutOfStock": {
