@@ -1,0 +1,44 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Store Products & Pricing Overview",
+      "transformation": {
+        "fields": [
+          "storeDomain",
+          "platform",
+          "title",
+          "vendor",
+          "productType",
+          "price",
+          "compareAtPrice",
+          "discountPct",
+          "currency",
+          "inStock",
+          "variantsCount",
+          "productUrl",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "storeDomain": { "label": "Store", "format": "text" },
+          "platform": { "label": "Platform", "format": "text" },
+          "title": { "label": "Product", "format": "text" },
+          "vendor": { "label": "Vendor", "format": "text" },
+          "productType": { "label": "Category", "format": "text" },
+          "price": { "label": "Price", "format": "number" },
+          "compareAtPrice": { "label": "Compare At", "format": "number" },
+          "discountPct": { "label": "Discount %", "format": "number" },
+          "currency": { "label": "Currency", "format": "text" },
+          "inStock": { "label": "In Stock", "format": "boolean" },
+          "variantsCount": { "label": "Variants", "format": "number" },
+          "productUrl": { "label": "URL", "format": "link" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

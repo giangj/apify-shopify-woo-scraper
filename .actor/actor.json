@@ -1,0 +1,57 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "shopify-woo-scraper-mcp",
+  "title": "Shopify & WooCommerce Product, Pricing & Inventory Scraper (MCP + Batch)",
+  "description": "Fast HTTP scraper & MCP server for Shopify (/products.json), WooCommerce Store API & JSON-LD Product catalogs. Extracts prices, discounts, stock status, variants, SKU, vendor & catalog pricing summaries. Zero-charge-on-error PPE billing.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "ts-mcp-empty",
+    "generatedBy": "ai-revenue-engines"
+  },
+  "inputSchema": {
+    "title": "Shopify & WooCommerce Scraper Input",
+    "description": "Provide public Shopify, WooCommerce, or e-commerce store URLs to extract product pricing, discounts, stock availability, and catalog summaries.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+      "storeUrls": {
+        "title": "Store URLs or Domains",
+        "type": "array",
+        "description": "List of public store URLs (e.g. \"https://www.allbirds.com\", max 25 per run).",
+        "editor": "stringList",
+        "default": ["https://www.allbirds.com"]
+      },
+      "maxProductsPerStore": {
+        "title": "Max Products Per Store",
+        "type": "integer",
+        "description": "Maximum products to extract per store (1-250).",
+        "minimum": 1,
+        "maximum": 250,
+        "default": 25
+      },
+      "includeOutOfStock": {
+        "title": "Include Out-of-Stock Products",
+        "type": "boolean",
+        "description": "When false, only returns in-stock items.",
+        "default": true
+      },
+      "searchQuery": {
+        "title": "Search Query Filter (optional)",
+        "type": "string",
+        "description": "Case-insensitive filter matched against product title, vendor, type, and tags.",
+        "editor": "textfield",
+        "default": ""
+      }
+    },
+    "required": ["storeUrls"]
+  },
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "webServerMcpPath": "/mcp"
+}

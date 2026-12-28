@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify & WooCommerce Product Output",
+  "description": "Normalized product catalog, pricing, discount, inventory status, and SKU records stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Products Dataset",
+      "description": "Dataset items containing extracted product prices, discounts, stock status, and store platform metadata.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
