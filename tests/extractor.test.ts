@@ -120,6 +120,49 @@ describe('scrapeStoreCatalog platforms', () => {
         expect(result.products[0].inStock).toBe(true);
     });
 
+    it('detects Shopify /meta.json currency, parses European comma-decimal prices, and handles AggregateOffer SoldOut', async () => {
+        const shopifyFetcher: SafeFetcher = async (url) => {
+            if (url.includes('/products.json')) {
+                return makeRes(
+                    url,
+                    JSON.stringify({
+                        products: [
+                            {
+                                id: 77,
+                                title: 'EU Linen Shirt',
+                                handle: 'linen-shirt',
+                                variants: [{ price: '29,99', compare_at_price: '49,99', available: true, sku: 'LS-1' }],
+                            },
+                        ],
+                    }),
+                );
+            }
+            if (url.endsWith('/meta.json')) {
+                return makeRes(url, JSON.stringify({ currency: 'EUR' }));
+            }
+            return makeRes(url, 'Not Found', 404);
+        };
+
+        const shopifyRes = await scrapeStoreCatalog('eu-boutique.example', { maxProductsPerStore: 5 }, { fetcher: shopifyFetcher });
+        expect(shopifyRes.summary.currency).toBe('EUR');
+        expect(shopifyRes.products[0].currency).toBe('EUR');
+        expect(shopifyRes.products[0].price).toBe(29.99);
+        expect(shopifyRes.products[0].compareAtPrice).toBe(49.99);
+
+        const aggHtml = `<html><head><script type="application/ld+json">
+            {"@context":"https://schema.org","@type":"Product","name":"Studio Desk","offers":{"@type":"AggregateOffer","offers":[{"price":"1.299,00","priceCurrency":"EUR","availability":"https://schema.org/SoldOut"}]}}
+        </script></head><body></body></html>`;
+        const jsonLdFetcher: SafeFetcher = async (url) => {
+            if (url === 'https://eu-desk.example/') return makeRes(url, aggHtml);
+            return makeRes(url, 'Not Found', 404);
+        };
+
+        const aggRes = await scrapeStoreCatalog('https://eu-desk.example', { maxProductsPerStore: 5 }, { fetcher: jsonLdFetcher });
+        expect(aggRes.products[0].price).toBe(1299);
+        expect(aggRes.products[0].currency).toBe('EUR');
+        expect(aggRes.products[0].inStock).toBe(false);
+    });
+
     it('throws when no catalog source exists so billing never fires', async () => {
         const fetcher: SafeFetcher = async (url) => makeRes(url, '<html></html>', 404);
         await expect(scrapeStoreCatalog('https://empty.example', {}, { fetcher })).rejects.toThrow(/No public/);
