@@ -59,8 +59,13 @@ function round2(n: number): number {
 function parsePriceNumber(raw: unknown): number | null {
     if (typeof raw === 'number' && Number.isFinite(raw)) return round2(raw);
     if (typeof raw === 'string') {
-        const cleaned = raw.replace(/[^0-9.-]/g, '');
+        let cleaned = raw.trim().replace(/[^0-9.,-]/g, '');
         if (!cleaned) return null;
+        if (/^-?\d{1,3}(\.\d{3})*,\d{1,2}$/.test(cleaned) || /^-?\d+,\d{1,2}$/.test(cleaned)) {
+            cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else {
+            cleaned = cleaned.replace(/,/g, '');
+        }
         const parsed = Number(cleaned);
         return Number.isFinite(parsed) ? round2(parsed) : null;
     }
@@ -91,6 +96,20 @@ interface ShopifyProduct {
     updated_at?: string;
 }
 
+async function tryFetchShopifyCurrency(origin: string, fetcher: SafeFetcher): Promise<string> {
+    try {
+        const res = await fetcher(`${origin}/meta.json`);
+        if (!res.ok) return 'USD';
+        const parsed = JSON.parse(res.body) as { currency?: unknown };
+        if (typeof parsed.currency === 'string' && /^[A-Z]{3}$/i.test(parsed.currency.trim())) {
+            return parsed.currency.trim().toUpperCase();
+        }
+    } catch {
+        // Fallback to USD when /meta.json is unavailable
+    }
+    return 'USD';
+}
+
 async function tryShopifyCatalog(
     origin: string,
     storeDomain: string,
@@ -100,6 +119,7 @@ async function tryShopifyCatalog(
     const collected: NormalizedProduct[] = [];
     const perPage = Math.min(250, Math.max(1, maxProducts));
     let page = 1;
+    let storeCurrency: string | null = null;
 
     while (collected.length < maxProducts && page <= 5) {
         const url = `${origin}/products.json?limit=${perPage}&page=${page}`;
@@ -119,6 +139,10 @@ async function tryShopifyCatalog(
         }
         if (!Array.isArray(parsed.products)) return page === 1 ? null : collected;
         if (parsed.products.length === 0) break;
+
+        if (storeCurrency === null) {
+            storeCurrency = await tryFetchShopifyCurrency(origin, fetcher);
+        }
 
         for (const p of parsed.products) {
             if (!p.title) continue;
@@ -143,7 +167,7 @@ async function tryShopifyCatalog(
                 price,
                 compareAtPrice,
                 discountPct: calcDiscountPct(price, compareAtPrice),
-                currency: 'USD',
+                currency: storeCurrency,
                 inStock,
                 sku: firstVariant?.sku?.trim() || null,
                 variantsCount: variants.length || 1,
@@ -301,11 +325,17 @@ async function tryJsonLdCatalog(
         const title = typeof node.name === 'string' ? node.name.trim() : '';
         if (!title) continue;
         const offersRaw = Array.isArray(node.offers) ? node.offers[0] : node.offers;
-        const offer = offersRaw && typeof offersRaw === 'object' ? (offersRaw as Record<string, unknown>) : {};
+        let offer = offersRaw && typeof offersRaw === 'object' ? (offersRaw as Record<string, unknown>) : {};
+        if (offer.price === undefined && offer.lowPrice === undefined && offer.offers) {
+            const nested = Array.isArray(offer.offers) ? offer.offers[0] : offer.offers;
+            if (nested && typeof nested === 'object') {
+                offer = nested as Record<string, unknown>;
+            }
+        }
         const price = parsePriceNumber(offer.price ?? offer.lowPrice);
         const currency = typeof offer.priceCurrency === 'string' ? offer.priceCurrency : 'USD';
         const availStr = String(offer.availability ?? '').toLowerCase();
-        const inStock = availStr ? !availStr.includes('outofstock') : true;
+        const inStock = availStr ? !availStr.includes('outofstock') && !availStr.includes('soldout') : true;
         const brandObj = node.brand && typeof node.brand === 'object' ? (node.brand as Record<string, unknown>) : null;
         const vendor = typeof node.brand === 'string' ? node.brand : typeof brandObj?.name === 'string' ? brandObj.name : null;
         const image = Array.isArray(node.image) ? String(node.image[0] ?? '') : typeof node.image === 'string' ? node.image : null;
