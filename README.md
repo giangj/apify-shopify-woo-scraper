@@ -2,6 +2,7 @@
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giangj-apify-shopify-woo-scraper-05acdb88/badge.svg)](https://www.tensorblock.co/mcp/servers/github-giangj-apify-shopify-woo-scraper-05acdb88)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/giangj/apify-shopify-woo-scraper)
+[![giangj/apify-shopify-woo-scraper MCP server](https://glama.ai/mcp/servers/giangj/apify-shopify-woo-scraper/badges/score.svg)](https://glama.ai/mcp/servers/giangj/apify-shopify-woo-scraper)
 
 Fast **HTTP-only** e-commerce catalog scraper and **Model Context Protocol (MCP)** Server for **Shopify** (`/products.json`), **WooCommerce** (`/wp-json/wc/store/v1/products`), and generic **JSON-LD `Product`** storefronts. Built for competitor price monitoring, discount tracking, inventory alerts, and AI shopping/analyst agents—with zero headless browser cost.
 
@@ -171,6 +172,13 @@ No. Zero-charge-on-error guarantees billing fires only when valid products or ca
 ## Compliance & Security
 
 Only fetches publicly accessible HTTP/HTTPS catalog endpoints and pages. Built-in SSRF guard blocks `localhost`, private IPv4/IPv6 ranges, cloud metadata endpoints (`169.254.169.254`), and embedded URL credentials.
+
+## Try it on Glama
+
+View this server's listing on [Glama](https://glama.ai/mcp/servers/giangj/apify-shopify-woo-scraper) to:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## License
 
